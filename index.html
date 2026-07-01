@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Derpy Cards — storefront overhaul</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Fraunces:opsz,wght@9..144,400;9..144,500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+:root{
+--page:#f3f3f1;--slide:#ffffff;--card:#f6f7f5;--ink:#16181d;--ink2:#575d68;--ink3:#8b909a;
+--line:rgba(20,22,28,.10);--line2:rgba(20,22,28,.18);
+--green:#1a8f5e;--gbg:#e7f5ee;--gtx:#0f6e46;--red:#c0392b;--rbg:#fbece9;--rtx:#8a2a20;
+}
+@media (prefers-color-scheme:dark){:root{
+--page:#131418;--slide:#1c1e24;--card:#24272e;--ink:#f2f3f5;--ink2:#b7bcc6;--ink3:#868b95;
+--line:rgba(255,255,255,.10);--line2:rgba(255,255,255,.20);
+--green:#34c98a;--gbg:rgba(52,201,138,.14);--gtx:#7fe3b8;--red:#e58275;--rbg:rgba(229,130,117,.15);--rtx:#f2aba1;
+}}
+html,body{margin:0;height:100%}
+body{background:var(--page);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased;line-height:1.6}
+.progress{position:fixed;top:0;left:0;height:3px;background:var(--green);width:20%;transition:width .35s ease;z-index:10}
+.stage{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:34px 20px}
+.deck{width:100%;max-width:940px}
+.slide{display:none;background:var(--slide);border:1px solid var(--line);border-radius:18px;padding:50px 56px;min-height:524px;flex-direction:column}
+.slide.active{display:flex;animation:f .35s ease}
+@keyframes f{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px}
+.kick{font-size:13px;font-weight:500;color:var(--green);display:flex;align-items:center;gap:11px}
+.kick.bad{color:var(--red)}
+.kick::before{content:"";width:22px;height:2px;background:currentColor}
+.snum{font-size:13px;color:var(--ink3);font-variant-numeric:tabular-nums;letter-spacing:.05em}
+.title{font-size:34px;font-weight:600;line-height:1.2;letter-spacing:-.012em;margin:0 0 20px}
+.lead{font-size:18px;color:var(--ink2);max-width:60ch;margin:0 0 auto;line-height:1.55}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:34px}
+.tile{background:var(--card);border-radius:14px;padding:22px 22px 24px}
+.tile .n{font-family:Fraunces,Georgia,serif;font-size:46px;font-weight:500;line-height:1;font-variant-numeric:tabular-nums}
+.tile .l{font-size:13px;color:var(--ink2);margin-top:13px;line-height:1.45}
+.pillars{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:auto}
+.pillar{background:var(--card);border-radius:14px;padding:22px 24px}
+.pnum{font-size:12px;font-weight:600;color:var(--green);letter-spacing:.1em}
+.pillar h3{font-size:17px;font-weight:600;margin:11px 0 6px}
+.pillar p{font-size:14px;color:var(--ink2);margin:0;line-height:1.5}
+.list{display:flex;flex-direction:column;gap:19px;margin-top:6px}
+.li{display:flex;gap:14px;align-items:flex-start;font-size:17px;line-height:1.5}
+.ic{flex:0 0 24px;height:24px;border-radius:50%;display:grid;place-items:center;margin-top:1px}
+.ic.bad{background:var(--rbg);color:var(--rtx)}
+.ic.good{background:var(--gbg);color:var(--gtx)}
+.ba{display:flex;flex-direction:column;gap:16px;margin-top:6px}
+.ba-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ba-dim{flex:0 0 150px;font-size:14px;color:var(--ink2)}
+.pill-b{background:var(--rbg);color:var(--rtx);border-radius:9px;padding:6px 12px;font-size:14px}
+.pill-a{background:var(--gbg);color:var(--gtx);border-radius:9px;padding:6px 12px;font-size:14px}
+.arrow{color:var(--ink3);font-size:18px;line-height:1}
+.close{font-family:Fraunces,Georgia,serif;font-size:25px;line-height:1.4;margin:auto 0 0;padding-top:26px;border-top:1px solid var(--line)}
+.nav{display:flex;align-items:center;gap:18px;margin-top:26px;padding:0 4px}
+.nav button{font-family:inherit;font-size:14px;color:var(--ink);background:transparent;border:1px solid var(--line2);border-radius:9px;padding:9px 16px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:background .15s ease}
+.nav button:hover{background:var(--card)}
+.dots{display:flex;gap:9px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--line2);border:0;cursor:pointer;padding:0;transition:transform .15s ease,background .15s ease}
+.dot.on{background:var(--green);transform:scale(1.25)}
+.hint{color:var(--ink3);font-size:12px;margin-left:auto}
+.brand{max-width:940px;width:100%;margin:16px auto 0;color:var(--ink3);font-size:12px;display:flex;justify-content:space-between}
+@media (max-width:720px){
+.slide{padding:32px 26px;min-height:0}.title{font-size:26px}.lead{font-size:16px}
+.tiles{grid-template-columns:repeat(2,1fr)}.pillars{grid-template-columns:1fr}.ba-dim{flex-basis:100%}
+.hint{display:none}
+}
+</style>
+</head>
+<body>
+<div class="progress" id="bar"></div>
+<main class="stage">
+<div class="deck" id="deck">
+
+<section class="slide active">
+<div class="top"><span class="kick">Derpy Cards · storefront overhaul</span><span class="snum">01 / 05</span></div>
+<h1 class="title">From a generic theme to a TCGplayer-grade buying experience</h1>
+<p class="lead">The draft store was rebuilt around one goal — move shoppers from browsing to buying in as few steps as possible, the way the category leaders do it.</p>
+<div class="tiles">
+<div class="tile"><div class="n">0</div><div class="l">full-page reloads to preview a card</div></div>
+<div class="tile"><div class="n">9</div><div class="l">products per row, no white space</div></div>
+<div class="tile"><div class="n">1</div><div class="l">filter row, swipeable on mobile</div></div>
+<div class="tile"><div class="n">35</div><div class="l">blog posts consolidated and redirected</div></div>
+</div>
+</section>
+
+<section class="slide">
+<div class="top"><span class="kick bad">Diagnostic</span><span class="snum">02 / 05</span></div>
+<h1 class="title">The old storefront leaked conversions at every step</h1>
+<div class="list">
+<div class="li"><span class="ic bad"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span><span>Every product view was a full-page load — the classic conversion killer for a deep catalog.</span></div>
+<div class="li"><span class="ic bad"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span><span>Filters lived in a tall left sidebar that ate the gallery's width.</span></div>
+<div class="li"><span class="ic bad"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span><span>The header burned two rows of height before a single card appeared.</span></div>
+<div class="li"><span class="ic bad"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span><span>A sparse grid with big gaps, a broken Yu-Gi-Oh link, and a misaligned filter bar.</span></div>
+<div class="li"><span class="ic bad"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></span><span>Empty and placeholder pages were live and indexed by Google.</span></div>
+</div>
+</section>
+
+<section class="slide">
+<div class="top"><span class="kick">Approach</span><span class="snum">03 / 05</span></div>
+<h1 class="title">Four workstreams rebuilt the path to purchase</h1>
+<div class="pillars">
+<div class="pillar"><div class="pnum">01</div><h3>Navigation and header</h3><p>Logo, search, and the full menu collapsed into one tight row; broken links fixed.</p></div>
+<div class="pillar"><div class="pnum">02</div><h3>Discovery and filtering</h3><p>A toolbar of per-facet dropdowns, scoped search, an in-stock toggle, and sort.</p></div>
+<div class="pillar"><div class="pnum">03</div><h3>Product to cart velocity</h3><p>Quick-view popups, click-to-zoom images, and inline add-to-cart into a cart drawer.</p></div>
+<div class="pillar"><div class="pnum">04</div><h3>Mobile and SEO integrity</h3><p>Swipeable filters, a dense responsive grid, canonical pages, and noindex hygiene.</p></div>
+</div>
+</section>
+
+<section class="slide">
+<div class="top"><span class="kick">Before and after</span><span class="snum">04 / 05</span></div>
+<h1 class="title">Every touchpoint, rebuilt</h1>
+<div class="ba">
+<div class="ba-row"><span class="ba-dim">Product preview</span><span class="pill-b">full-page reload</span><span class="arrow">&rarr;</span><span class="pill-a">instant popup, shareable link</span></div>
+<div class="ba-row"><span class="ba-dim">Filters</span><span class="pill-b">full-height sidebar</span><span class="arrow">&rarr;</span><span class="pill-a">one toolbar row, swipeable on mobile</span></div>
+<div class="ba-row"><span class="ba-dim">Gallery</span><span class="pill-b">sparse, white gaps</span><span class="arrow">&rarr;</span><span class="pill-a">dense 8 to 9 columns, no gaps</span></div>
+<div class="ba-row"><span class="ba-dim">Header</span><span class="pill-b">two rows of chrome</span><span class="arrow">&rarr;</span><span class="pill-a">one compact row</span></div>
+<div class="ba-row"><span class="ba-dim">Card images</span><span class="pill-b">static thumbnail</span><span class="arrow">&rarr;</span><span class="pill-a">click to zoom, magnify, flip</span></div>
+<div class="ba-row"><span class="ba-dim">SEO</span><span class="pill-b">placeholder pages indexed</span><span class="arrow">&rarr;</span><span class="pill-a">noindexed, blog consolidated</span></div>
+</div>
+</section>
+
+<section class="slide">
+<div class="top"><span class="kick">Outcome</span><span class="snum">05 / 05</span></div>
+<h1 class="title">A faster, denser, sell-first storefront</h1>
+<div class="list">
+<div class="li"><span class="ic good"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span><span>Fewer steps to buy — preview a card, pick a condition, and add to cart without leaving the gallery.</span></div>
+<div class="li"><span class="ic good"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span><span>More product on every screen — a grid that fills the width on desktop and slides on mobile.</span></div>
+<div class="li"><span class="ic good"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span><span>Cleaner and safer for SEO — canonical pages kept, junk de-indexed, blog content consolidated.</span></div>
+</div>
+<p class="close">The bar wasn't &ldquo;good enough&rdquo; — it's a storefront that gets out of the way of the sale.</p>
+</section>
+
+</div>
+</main>
+<nav class="nav" style="max-width:940px;width:100%;margin:26px auto 0">
+<button id="prev">&larr; Back</button>
+<div class="dots" id="dots"></div>
+<button id="next">Next &rarr;</button>
+<span class="hint">use &larr; &rarr; arrow keys</span>
+</nav>
+<div class="brand"><span>Derpy Cards · storefront overhaul</span><span>built with Claude Code</span></div>
+<script>
+(function(){
+var deck=document.getElementById('deck');
+var slides=[].slice.call(deck.querySelectorAll('.slide'));
+var dotsWrap=document.getElementById('dots');
+var bar=document.getElementById('bar');
+var i=0;
+slides.forEach(function(s,idx){var b=document.createElement('button');b.className='dot'+(idx===0?' on':'');b.setAttribute('aria-label','Go to slide '+(idx+1));b.onclick=function(){go(idx);};dotsWrap.appendChild(b);});
+var dots=[].slice.call(dotsWrap.children);
+function go(n){i=(n+slides.length)%slides.length;slides.forEach(function(s,idx){s.classList.toggle('active',idx===i);});dots.forEach(function(d,idx){d.classList.toggle('on',idx===i);});bar.style.width=((i+1)/slides.length*100)+'%';}
+document.getElementById('prev').onclick=function(){go(i-1);};
+document.getElementById('next').onclick=function(){go(i+1);};
+document.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')go(i-1);else if(e.key==='ArrowRight'||e.key===' ')go(i+1);});
+go(0);
+})();
+</script>
+</body>
+</html>
